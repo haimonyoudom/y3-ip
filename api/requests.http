@@ -78,5 +78,5 @@ Content-Type: multipart/form-data; boundary=----CampusEvents
 Content-Disposition: form-data; name="image"; filename="evens.png"
 Content-Type: image/png
 
-< ./event.png
+< ./evens.png
 ------CampusEvents--

@@ -1,4 +1,4 @@
-import { ArgumentsHost, Catch, HttpException } from '@nestjs/common';
+import { ArgumentsHost, Catch, ConflictException, HttpException, NotFoundException } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '../generated/prisma/client.js';
 
@@ -17,9 +17,14 @@ export class PrismaExceptionFilter extends BaseExceptionFilter {
 export function toHttpException(
   e: Prisma.PrismaClientKnownRequestError,
 ): HttpException | undefined {
-  // TODO C1: P2002 (unique constraint) -> ConflictException,
-  // P2025 (row not found) -> NotFoundException, P2003 (foreign key) -> ConflictException.
-  // Any other code: return undefined (Nest answers 500).
-  void e;
-  return undefined;
+  switch (e.code) {
+    case 'P2002': // unique constraint violation
+      return new ConflictException('Resource already exists');
+    case 'P2025': // record not found
+      return new NotFoundException('Resource not found');
+    case 'P2003': // foreign key constraint violation
+      return new ConflictException('Related resource constraint violated');
+    default:
+      return undefined; // Nest answers 500
+  }
 }

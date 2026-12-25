@@ -39,6 +39,10 @@ export class JobsController {
   //   @Sse('stream')
   //   stream(): Observable<MessageEvent> { return this.events.stream(); }
   // Put it HERE, before ':id', or "stream" would be read as an id.
+  @Sse('stream')
+  stream() {
+    return this.events.stream();
+  }
 
   @Get(':id')
   get(@Param('id', ParseIntPipe) id: number): PrintJob {
@@ -55,7 +59,7 @@ export class JobsController {
   //  - wakes the worker: this.worker.wake(), NOT awaited
   //  - returns a copy of the job, { ...job }, made BEFORE the worker wakes: the worker
   //    starts at once and changes the job, but this answer must still say "queued"
-  
+
   @Post()
   @HttpCode(202)
   create(

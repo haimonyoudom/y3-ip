@@ -17,10 +17,11 @@ export class JobEvents {
   //   data: {"id":1,"status":"printing",...}
   // and ends the Observable when the browser goes away.
   stream(): Observable<MessageEvent> {
-    // TODO C1: return this.messages, piped through map() so each JobMessage
-    // { type, data } becomes a MessageEvent { type, data }.
-    // (They look the same here; MessageEvent is the shape Nest's @Sse() expects.
-    // It can also carry `id` and `retry`.)
-    return EMPTY;
-  }
+  return this.messages.pipe(
+    map(({ type, data }) => ({
+      type,
+      data,
+    })),
+  );
+}
 }

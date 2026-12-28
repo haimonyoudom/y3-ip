@@ -17,8 +17,8 @@ function logout() {
   router.push("/");
 }
 </script>
-
 <template>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="top">
     <nav>
       <RouterLink to="/" class="brand">Campus Events</RouterLink>
@@ -33,7 +33,7 @@ function logout() {
       <RouterLink v-else to="/login">Log in</RouterLink>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <RouterView />
   </main>
   <NotificationToasts />
@@ -47,4 +47,18 @@ nav a.router-link-exact-active { color: #f7df1e; }
 .brand { font-weight: 700; font-size: 1.1rem; }
 .user { display: flex; gap: 12px; align-items: center; }
 .secondary { background: #374151; }
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: #fff;
+  color: #000;
+}
+
 </style>

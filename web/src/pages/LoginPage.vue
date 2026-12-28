@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref ,nextTick} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { hasErrors, validateLogin, validateRegister } from "../validation";
@@ -14,6 +14,7 @@ const form = reactive({ name: "", email: "", password: "" });
 const submitted = ref(false);
 const pending = ref(false);
 const serverError = ref<string | null>(null);
+const formEl = ref<HTMLFormElement | null>(null);
 
 const errors = computed<Record<string, string | undefined>>(() =>
   mode.value === "login" ? validateLogin(form) : validateRegister(form),
@@ -28,7 +29,11 @@ function switchMode() {
 async function onSubmit() {
   submitted.value = true;
   serverError.value = null;
-  if (hasErrors(errors.value)) return;
+  if (hasErrors(errors.value)) {
+  await nextTick();
+  formEl.value?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
+  return;
+}
   pending.value = true;
   try {
     const credentials = { email: form.email.trim(), password: form.password };
@@ -53,36 +58,38 @@ async function onSubmit() {
     <p v-if="route.query.redirect" class="hint">Please log in to continue.</p>
     <p v-if="serverError" class="error" role="alert">{{ serverError }}</p>
 
-    <form novalidate @submit.prevent="onSubmit">
-      <template v-if="mode === 'register'">
-        <label>
-          Name
-          <input v-model="form.name" name="name" autocomplete="name" />
-        </label>
-        <p v-if="submitted && errors.name" class="error">{{ errors.name }}</p>
-      </template>
+    <form ref="formEl" novalidate @submit.prevent="onSubmit">
+  <template v-if="mode === 'register'">
+    <label>
+      Name
+      <input v-model="form.name" name="name" autocomplete="name"
+        :aria-invalid="submitted && errors.name ? 'true' : undefined"
+        :aria-describedby="submitted && errors.name ? 'name-error' : undefined" />
+    </label>
+    <p v-if="submitted && errors.name" id="name-error" class="error">{{ errors.name }}</p>
+  </template>
 
-      <label>
-        Email
-        <input v-model="form.email" name="email" type="email" autocomplete="email" />
-      </label>
-      <p v-if="submitted && errors.email" class="error">{{ errors.email }}</p>
+  <label>
+    Email
+    <input v-model="form.email" name="email" type="email" autocomplete="email"
+      :aria-invalid="submitted && errors.email ? 'true' : undefined"
+      :aria-describedby="submitted && errors.email ? 'email-error' : undefined" />
+  </label>
+  <p v-if="submitted && errors.email" id="email-error" class="error">{{ errors.email }}</p>
 
-      <label>
-        Password
-        <input
-          v-model="form.password"
-          name="password"
-          type="password"
-          :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
-        />
-      </label>
-      <p v-if="submitted && errors.password" class="error">{{ errors.password }}</p>
+  <label>
+    Password
+    <input v-model="form.password" name="password" type="password"
+      :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
+     :aria-invalid="submitted && errors.password ? 'true' : undefined"
+      :aria-describedby="submitted && errors.password ? 'password-error' : undefined" />
+  </label>
+  <p v-if="submitted && errors.password" id="password-error" class="error">{{ errors.password }}</p>
 
-      <button type="submit" :disabled="pending">
-        {{ pending ? "Please wait..." : mode === "login" ? "Log in" : "Create account" }}
-      </button>
-    </form>
+  <button type="submit" :disabled="pending">
+    {{ pending ? "Please wait..." : mode === "login" ? "Log in" : "Create account" }}
+  </button>
+</form>
 
     <button class="link" type="button" @click="switchMode">
       {{ mode === "login" ? "No account yet? Create one" : "Already have an account? Log in" }}

@@ -52,9 +52,9 @@ model Event {
   organiser   User      @relation(fields: [organiserId], references: [id])
 
   @@index([startsAt])
-  @@index([category])         // WHERE category = 'sport'
-  @@index([title, id])        // ORDER BY title, id LIMIT 10
-  @@index([organiserId])      // WHERE organiserId = 2
+  @@index([category, startsAt])
+  @@index([title])
+  @@index([organiserId])     // WHERE organiserId = 2
   // title ILIKE '%lab%' is not helped by a normal B-tree index
 }
 

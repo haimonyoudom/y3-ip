@@ -48,12 +48,13 @@ export function configureApp(app: NestExpressApplication) {
 
   // The uploaded pictures, at /uploads/<name>. No directory listing, no dotfiles.
   app.useStaticAssets(resolve(config.getOrThrow<string>('UPLOAD_DIR')), {
-    prefix: '/uploads/',
-    index: false,
-    dotfiles: 'deny',
-    // TODO P3: a picture never changes under the same name. Let browsers keep it for a year
-    // (serve-static options: maxAge and immutable)
-  });
+  prefix: '/uploads/',
+  index: false,
+  dotfiles: 'deny',
+  // A picture never changes under the same name, so browsers keep it for a year
+  maxAge: '365d',
+  immutable: true,
+});
 
   // API documentation generated from the controllers and DTOs: /docs (and /docs-json)
   const document = SwaggerModule.createDocument(

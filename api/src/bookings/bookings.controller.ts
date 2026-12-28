@@ -15,6 +15,7 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { AuthUser } from '../auth/auth-user.js';
+import { NoStore } from '../common/cache-control.js';
 
 // Every booking route needs a logged-in user, so the guard is on the whole controller
 @ApiBearerAuth() // the lock icon in /docs: these routes need a token
@@ -24,6 +25,7 @@ export class BookingsController {
   constructor(private readonly bookings: BookingsService) {}
 
   // Only the current user's bookings
+  @NoStore()
   @Get('bookings')
   findMine(@CurrentUser() user: AuthUser) {
     return this.bookings.findMine(user);

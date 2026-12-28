@@ -33,7 +33,7 @@ export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 @Controller('events')
 export class EventsController {
   constructor(private readonly events: EventsService) {}
-
+  @Revalidate()
   @Get()
   findAll(@Query() query: ListEventsQuery) {
     return this.events.findAll(query);

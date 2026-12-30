@@ -35,7 +35,7 @@ export class BooksService {
     )!;
 
     // Query 2: one page of books
-        // Query 2: one page of books, with their authors
+    // Query 2: one page of books, with their authors
     const rows = this.db.all<BookRow>(
       `SELECT b.id, b.title, b.genre, b.year, b.authorId, a.name AS authorName
        FROM books b
@@ -54,7 +54,9 @@ export class BooksService {
   }
 
   findOne(id: number): BookDetail {
-    const row = this.db.get<BookRow & { summary: string; copies: number; reserved: number }>(
+    const row = this.db.get<
+      BookRow & { summary: string; copies: number; reserved: number }
+    >(
       `SELECT b.id, b.title, b.genre, b.year, b.authorId, a.name AS authorName,
               b.summary, b.copies,
               (SELECT count(*) FROM reservations r WHERE r.bookId = b.id) AS reserved
